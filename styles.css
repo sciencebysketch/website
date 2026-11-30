@@ -16,6 +16,8 @@ body {
     margin: 0;
     padding: 0;
     background: var(--bg);
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 /* The [hidden] attribute must always win, even over components that

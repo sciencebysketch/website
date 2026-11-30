@@ -250,6 +250,7 @@
     flex-direction: column;
     flex: 1;
     padding: 20px 22px 22px;
+    min-width: 0;
 }
 
 .card-badges {

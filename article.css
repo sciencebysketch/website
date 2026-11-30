@@ -11,11 +11,19 @@
 
 .article-main {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     padding: 140px 24px 80px;
     box-sizing: border-box;
+}
+
+.article-view {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
 }
 
 /* ---------- back link ---------- */
@@ -52,6 +60,7 @@
 .article-header {
     width: 100%;
     max-width: 700px;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     margin: 0 auto 36px;
@@ -117,6 +126,7 @@
     padding-bottom: 22px;
     border-bottom: 1px solid var(--line);
     margin-bottom: 26px;
+    min-width: 0;
 }
 
 .article-author {
@@ -170,6 +180,7 @@
 .article-content {
     width: 100%;
     max-width: 700px;
+    min-width: 0;
     margin: 0 auto;
     font-family: var(--font-body);
     font-size: 17px;
@@ -267,7 +278,11 @@
     border-radius: 14px;
     padding: 18px 20px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    max-width: 100%;
+    min-width: 0;
     margin: 0 0 22px;
+    box-sizing: border-box;
 }
 
 .article-content pre code {
@@ -281,8 +296,6 @@
 
 .article-content .article-math-inline,
 .citations-list .article-math-inline {
-    display: inline-block;
-    vertical-align: baseline;
     margin: 0 0.08em;
 }
 
@@ -296,12 +309,15 @@
 .article-content .article-math-block,
 .citations-list .article-math-block {
     display: block;
-    width: 100%;
-    padding: 8px 4px;
+    max-width: 100%;
+    min-width: 0;
+    padding: 8px 0;
     margin: 22px 0;
     overflow-x: auto;
     overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
     text-align: center;
+    box-sizing: border-box;
 }
 
 .article-content .article-math-block .katex-display,
@@ -309,6 +325,8 @@
     margin: 0;
     text-align: center;
     color: var(--ink);
+    overflow-x: visible;
+    overflow-y: visible;
 }
 
 .article-content .article-math-block .katex-display > .katex,
@@ -317,6 +335,13 @@
     text-align: center;
     font-size: 1.15em;
     line-height: 1.35;
+}
+
+/* Prevent KaTeX internal elements from forcing page-level overflow;
+   the .article-math-block scroll container handles it. */
+.article-content .katex-html,
+.citations-list .katex-html {
+    white-space: nowrap;
 }
 
 .article-content hr {
@@ -352,6 +377,8 @@
     text-align: center;
     position: relative;
     border-radius: 16px;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .article-content .article-figure img {
@@ -395,6 +422,7 @@
 .article-citations {
     width: 100%;
     max-width: 700px;
+    min-width: 0;
     margin: 56px auto;
 }
 
@@ -403,6 +431,8 @@
     border: 1px solid var(--line);
     border-radius: 16px;
     overflow: hidden;
+    max-width: 100%;
+    min-width: 0;
 }
 
 .citations-toggle {
@@ -477,6 +507,8 @@
 
 .citations-list {
     padding: 18px 22px 14px;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 .citations-list > p,
@@ -506,6 +538,7 @@
 .article-footer {
     width: 100%;
     max-width: 700px;
+    min-width: 0;
     margin: 56px auto 0;
     padding-top: 26px;
     border-top: 1px solid var(--line);
@@ -697,9 +730,19 @@
     }
 
     .article-meta {
-        gap: 8px;
+        gap: 6px;
         padding-bottom: 18px;
         margin-bottom: 20px;
+    }
+
+    .article-meta .meta-dot {
+        display: none;
+    }
+
+    .article-meta .article-author,
+    .article-meta .article-date,
+    .article-meta .article-read-time {
+        font-size: 12.5px;
     }
 
     .article-content {
@@ -750,7 +793,13 @@
 
     .article-content .article-math-block .katex-display > .katex,
     .citations-list .article-math-block .katex-display > .katex {
-        font-size: 1.05em;
+        font-size: 0.98em;
+    }
+
+    .carousel-controls-row {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
     }
 
     .article-citations {
@@ -797,6 +846,7 @@
 .slideshow-carousel {
     width: 100%;
     max-width: 820px;
+    min-width: 0;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -807,6 +857,7 @@
 .embedded-slideshow-container {
     width: 100%;
     max-width: 820px;
+    min-width: 0;
     margin: 36px auto;
 }
 
