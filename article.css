@@ -276,19 +276,26 @@
 
 /* ---------- LaTeX / KaTeX equations ---------- */
 
+.article-content .article-math-inline,
+.citations-list .article-math-inline {
+    display: inline-block;
+    vertical-align: baseline;
+    margin: 0 0.08em;
+}
+
 .article-content .article-math-inline .katex,
 .citations-list .article-math-inline .katex {
     font-size: 1.04em;
+    line-height: 1.2;
     color: var(--ink);
 }
 
 .article-content .article-math-block,
 .citations-list .article-math-block {
-    background: var(--panel);
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    padding: 18px 22px;
-    margin: 24px 0;
+    display: block;
+    width: 100%;
+    padding: 8px 4px;
+    margin: 22px 0;
     overflow-x: auto;
     overflow-y: hidden;
     text-align: center;
@@ -297,12 +304,16 @@
 .article-content .article-math-block .katex-display,
 .citations-list .article-math-block .katex-display {
     margin: 0;
+    text-align: center;
     color: var(--ink);
 }
 
-.article-content .article-math-block .katex,
-.citations-list .article-math-block .katex {
-    font-size: 1.12em;
+.article-content .article-math-block .katex-display > .katex,
+.citations-list .article-math-block .katex-display > .katex {
+    display: inline-block;
+    text-align: center;
+    font-size: 1.15em;
+    line-height: 1.35;
 }
 
 .article-content hr {

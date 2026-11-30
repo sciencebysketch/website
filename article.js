@@ -323,12 +323,20 @@ function parseMarkdownWithMath(markdown) {
     marked.setOptions({ gfm: true, breaks: false, headerIds: false, mangle: false });
     let html = marked.parse(protectedMd);
 
-    // 5. Restore math placeholders with rendered KaTeX HTML
-    html = html.replace(/<p>\s*@@SBS_MATH_(\d+)@@\s*<\/p>/g, (_, i) => {
+    // 5. Restore math placeholders with rendered KaTeX HTML.
+    //    If a math expression sits on its own paragraph (with optional trailing
+    //    punctuation like "." or ","), promote it to a centered display equation.
+    html = html.replace(/<p>\s*@@SBS_MATH_(\d+)@@([.,;:!?]?)\s*<\/p>/g, (_, i, punct) => {
         const item = mathTokens[Number(i)];
-        return item.displayMode
-            ? renderKatexExpression(item.expr, true)
-            : `<p>${renderKatexExpression(item.expr, false)}</p>`;
+        const expr = punct ? `${item.expr}${punct}` : item.expr;
+        return renderKatexExpression(expr, true);
+    });
+
+    // Also center math that sits on its own line separated by <br>
+    html = html.replace(/(<br\s*\/?>\s*)@@SBS_MATH_(\d+)@@([.,;:!?]?)(?=\s*(?:<br\s*\/?>|<\/p>))/gi, (_, br, i, punct) => {
+        const item = mathTokens[Number(i)];
+        const expr = punct ? `${item.expr}${punct}` : item.expr;
+        return `${br}${renderKatexExpression(expr, true)}`;
     });
 
     html = html.replace(/@@SBS_MATH_(\d+)@@/g, (_, i) => {
