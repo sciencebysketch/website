@@ -317,7 +317,7 @@
 
 @media (max-width: 480px) {
     .member-main {
-        padding-top: 120px;
+        padding: 108px 18px 64px;
     }
 
     .member-profile-avatar {

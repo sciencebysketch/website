@@ -17,7 +17,7 @@ body {
     padding: 0;
     background: var(--bg);
     max-width: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
 }
 
 /* The [hidden] attribute must always win, even over components that
@@ -189,6 +189,7 @@ newsletter-subscribe {
 .hero {
     width: 100%;
     min-height: 100vh;
+    min-height: 100svh;
     display: flex;
     align-items: center;
     justify-content: center;
