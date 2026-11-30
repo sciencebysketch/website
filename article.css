@@ -175,6 +175,8 @@
     font-size: 17px;
     line-height: 1.75;
     color: var(--ink);
+    overflow-wrap: break-word;
+    word-wrap: break-word;
 }
 
 .article-content > *:first-child {
@@ -206,6 +208,7 @@
     text-decoration: underline;
     text-decoration-color: var(--line);
     text-underline-offset: 3px;
+    overflow-wrap: anywhere;
 }
 
 .article-content a:hover {
@@ -495,6 +498,7 @@
 
 .citations-list a {
     color: var(--ink);
+    overflow-wrap: anywhere;
 }
 
 /* ---------- footer nav ---------- */
@@ -670,15 +674,100 @@
 
 @media (max-width: 640px) {
     .article-main {
-        padding-top: 120px;
+        padding: 104px 18px 64px;
+    }
+
+    .article-back {
+        margin-bottom: 20px;
+    }
+
+    .article-header {
+        margin-bottom: 28px;
     }
 
     .article-title {
-        font-size: 28px;
+        font-size: 27px;
+        line-height: 1.18;
+    }
+
+    .article-description {
+        font-size: 15px;
+        line-height: 1.55;
+        margin-bottom: 18px;
+    }
+
+    .article-meta {
+        gap: 8px;
+        padding-bottom: 18px;
+        margin-bottom: 20px;
     }
 
     .article-content {
         font-size: 16px;
+        line-height: 1.7;
+    }
+
+    .article-content h1,
+    .article-content h2,
+    .article-content h3,
+    .article-content h4 {
+        margin: 30px 0 12px;
+    }
+
+    .article-content h1 { font-size: 24px; }
+    .article-content h2 { font-size: 21px; }
+    .article-content h3 { font-size: 18px; }
+    .article-content h4 { font-size: 16px; }
+
+    .article-content blockquote {
+        margin: 24px 0;
+        padding-left: 16px;
+        font-size: 17px;
+    }
+
+    .article-content pre {
+        padding: 14px 16px;
+        border-radius: 12px;
+    }
+
+    .article-content .article-figure {
+        margin: 26px 0;
+    }
+
+    .article-content table {
+        display: block;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        font-size: 14px;
+    }
+
+    .article-content .article-math-block,
+    .citations-list .article-math-block {
+        margin: 18px 0;
+        padding: 6px 2px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .article-content .article-math-block .katex-display > .katex,
+    .citations-list .article-math-block .katex-display > .katex {
+        font-size: 1.05em;
+    }
+
+    .article-citations {
+        margin: 40px auto;
+    }
+
+    .article-footer {
+        margin-top: 40px;
+        padding-top: 20px;
+    }
+
+    .embedded-slideshow-container {
+        margin: 26px auto;
+    }
+
+    .carousel-stage {
+        border-radius: 14px;
     }
 }
 

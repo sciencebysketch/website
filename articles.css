@@ -422,11 +422,19 @@
 
 @media (max-width: 700px) {
     .articles-hero {
-        padding-top: 128px;
+        padding: 112px 18px 28px;
     }
 
     .articles-hero-inner h1 {
         font-size: 32px;
+    }
+
+    .articles-section {
+        padding: 8px 18px 64px;
+    }
+
+    .articles-filters {
+        gap: 6px;
     }
 }
 
@@ -435,8 +443,14 @@
         max-width: 100%;
     }
 
+    .articles-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
     .card-meta {
         flex-wrap: wrap;
+        gap: 6px;
     }
 }
 
