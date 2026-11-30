@@ -263,7 +263,8 @@
    articles-data.js, applied inline per-badge (background + color).
    These rules just set the shared shape/type. */
 .card-category,
-.card-type {
+.card-type,
+.card-age {
     align-self: flex-start;
     font-family: var(--font-body);
     font-weight: 700;
@@ -271,6 +272,22 @@
     letter-spacing: 0.02em;
     border-radius: 999px;
     padding: 5px 12px;
+}
+
+.card-age {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 4px 11px;
+}
+
+.articles-age-filters {
+    margin-top: 10px;
+}
+
+.filter-chip-age {
+    font-size: 12px;
+    padding: 6px 13px;
 }
 
 .card-media.no-cover {

@@ -134,6 +134,10 @@ function memberCardTemplate(article) {
         ? `<span class="card-type" style="${badgeStyle(typeColor)}">${memberEscapeHtml(article.type)}</span>`
         : "";
 
+    const ageHtml = article.ageLabel
+        ? `<span class="card-age">${memberEscapeHtml(article.ageLabel)}</span>`
+        : "";
+
     const formatBadgeHtml = article.contentType === "slideshow"
         ? `<span class="card-format-badge"><i class="hgi-stroke hgi-presentation-online" aria-hidden="true"></i> Slideshow</span>`
         : "";
@@ -149,6 +153,7 @@ function memberCardTemplate(article) {
             <div class="card-badges">
                 <span class="card-category" style="${badgeStyle(categoryColor)}">${memberEscapeHtml(article.category)}</span>
                 ${typeHtml}
+                ${ageHtml}
             </div>
             <h2 class="card-title">${memberEscapeHtml(article.title)}</h2>
             <p class="card-description">${memberEscapeHtml(article.description)}</p>

@@ -17,6 +17,7 @@ const els = {
     view: document.getElementById("articleView"),
     category: document.getElementById("articleCategory"),
     type: document.getElementById("articleType"),
+    age: document.getElementById("articleAge"),
     title: document.getElementById("articleTitle"),
     description: document.getElementById("articleDescription"),
     authorAvatar: document.getElementById("articleAuthorAvatar"),
@@ -66,6 +67,16 @@ function renderMeta(article) {
     } else {
         els.type.textContent = "";
         els.type.removeAttribute("style");
+    }
+
+    if (els.age) {
+        if (article.ageLabel) {
+            els.age.textContent = article.ageLabel;
+            els.age.hidden = false;
+        } else {
+            els.age.textContent = "";
+            els.age.hidden = true;
+        }
     }
 
     let formatBadge = document.getElementById("articleFormatBadge");
@@ -247,10 +258,90 @@ async function mountEmbeddedSlideshows(container, article) {
     }
 }
 
-function renderMarkdown(markdown, article) {
+/* ---------- LaTeX / equation rendering ----------
+   Extracts display ($$...$$, \[...\]) and inline ($...$, \(...\))
+   math before marked.parse() so Markdown never mangles underscores,
+   asterisks, or backslashes inside equations, then renders them
+   via KaTeX. */
+
+function renderKatexExpression(expr, displayMode) {
+    const trimmed = expr.trim();
+    if (!trimmed) return "";
+    if (typeof window.katex !== "undefined") {
+        try {
+            const html = window.katex.renderToString(trimmed, {
+                displayMode,
+                throwOnError: false,
+                strict: false,
+            });
+            return displayMode
+                ? `<div class="article-math-block">${html}</div>`
+                : `<span class="article-math-inline">${html}</span>`;
+        } catch (err) {
+            console.warn("KaTeX render failed:", err);
+        }
+    }
+    return displayMode
+        ? `<div class="article-math-block"><code>${escapeHtml(trimmed)}</code></div>`
+        : `<code>${escapeHtml(trimmed)}</code>`;
+}
+
+function parseMarkdownWithMath(markdown) {
+    const mathTokens = [];
+    const codeTokens = [];
+
+    const storeCode = (match) => {
+        const id = `@@SBS_CODE_${codeTokens.length}@@`;
+        codeTokens.push(match);
+        return id;
+    };
+
+    const storeMath = (expr, displayMode) => {
+        const id = `@@SBS_MATH_${mathTokens.length}@@`;
+        mathTokens.push({ expr, displayMode });
+        return displayMode ? `\n\n${id}\n\n` : id;
+    };
+
+    // 1. Protect fenced code blocks and inline code so math delimiters inside code stay literal
+    let protectedMd = markdown
+        .replace(/```[\s\S]*?```/g, storeCode)
+        .replace(/`[^`\n]+`/g, storeCode);
+
+    // 2. Extract display math: $$...$$ and \[...\]
+    protectedMd = protectedMd
+        .replace(/\$\$([\s\S]+?)\$\$/g, (_, expr) => storeMath(expr, true))
+        .replace(/\\\[([\s\S]+?)\\\]/g, (_, expr) => storeMath(expr, true));
+
+    // 3. Extract inline math: \(...\) and $...$
+    protectedMd = protectedMd
+        .replace(/\\\(([^\n]+?)\\\)/g, (_, expr) => storeMath(expr, false))
+        .replace(/(?<!\\)\$(?!\s)((?:\\\$|[^$\n])+?)(?<!\s)\$(?!\d)/g, (_, expr) => storeMath(expr, false));
+
+    // 4. Restore code placeholders before Markdown parsing
+    protectedMd = protectedMd.replace(/@@SBS_CODE_(\d+)@@/g, (_, i) => codeTokens[Number(i)]);
+
     marked.setOptions({ gfm: true, breaks: false, headerIds: false, mangle: false });
+    let html = marked.parse(protectedMd);
+
+    // 5. Restore math placeholders with rendered KaTeX HTML
+    html = html.replace(/<p>\s*@@SBS_MATH_(\d+)@@\s*<\/p>/g, (_, i) => {
+        const item = mathTokens[Number(i)];
+        return item.displayMode
+            ? renderKatexExpression(item.expr, true)
+            : `<p>${renderKatexExpression(item.expr, false)}</p>`;
+    });
+
+    html = html.replace(/@@SBS_MATH_(\d+)@@/g, (_, i) => {
+        const item = mathTokens[Number(i)];
+        return renderKatexExpression(item.expr, item.displayMode);
+    });
+
+    return html;
+}
+
+function renderMarkdown(markdown, article) {
     const preprocessed = preprocessMarkdownSlideshows(markdown);
-    els.content.innerHTML = marked.parse(preprocessed);
+    els.content.innerHTML = parseMarkdownWithMath(preprocessed);
     convertBundledImageCaptions(els.content);
     convertAdjacentImageCaptions(els.content);
     if (article) {
@@ -310,8 +401,7 @@ async function loadCitations(article) {
             return;
         }
 
-        marked.setOptions({ gfm: true, breaks: false, headerIds: false, mangle: false });
-        els.citationsList.innerHTML = marked.parse(markdown);
+        els.citationsList.innerHTML = parseMarkdownWithMath(markdown);
 
         els.citations.hidden = false;
     } catch (err) {

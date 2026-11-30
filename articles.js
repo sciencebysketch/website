@@ -11,9 +11,44 @@
 
 let allArticles = [];
 let activeCategory = "All";
+let activeAgeLevel = "All";
 let searchTerm = "";
 
 /* ---------- rendering ---------- */
+
+const AGE_LEVELS = ["All", "Elementary", "Middle School", "High School", "College"];
+
+function renderAgeFilters() {
+    const container = document.getElementById("ageFilters");
+    if (!container) return;
+
+    const available = AGE_LEVELS.filter(
+        (lvl) => lvl === "All" || allArticles.some((a) => matchesAgeLevel(a.grades, lvl))
+    );
+
+    if (available.length <= 1) {
+        container.hidden = true;
+        return;
+    }
+
+    container.hidden = false;
+    container.innerHTML = available
+        .map(
+            (lvl) => `
+        <button type="button" class="filter-chip filter-chip-age${lvl === activeAgeLevel ? " active" : ""}" data-age="${escapeHtml(lvl)}">
+            ${lvl === "All" ? "All Levels" : escapeHtml(lvl)}
+        </button>`
+        )
+        .join("");
+
+    container.querySelectorAll(".filter-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            activeAgeLevel = btn.dataset.age;
+            renderAgeFilters();
+            renderArticles();
+        });
+    });
+}
 
 function renderCategoryFilters() {
     const container = document.getElementById("categoryFilters");
@@ -55,6 +90,10 @@ function cardTemplate(article) {
         ? `<span class="card-type" style="${badgeStyle(typeColor)}">${escapeHtml(article.type)}</span>`
         : "";
 
+    const ageHtml = article.ageLabel
+        ? `<span class="card-age">${escapeHtml(article.ageLabel)}</span>`
+        : "";
+
     const formatBadgeHtml = article.contentType === "slideshow"
         ? `<span class="card-format-badge"><i class="hgi-stroke hgi-presentation-online" aria-hidden="true"></i> Slideshow</span>`
         : "";
@@ -70,6 +109,7 @@ function cardTemplate(article) {
             <div class="card-badges">
                 <span class="card-category" style="${badgeStyle(categoryColor)}">${escapeHtml(article.category)}</span>
                 ${typeHtml}
+                ${ageHtml}
             </div>
             <h2 class="card-title">${escapeHtml(article.title)}</h2>
             <p class="card-description">${escapeHtml(article.description)}</p>
@@ -87,7 +127,7 @@ function cardTemplate(article) {
 
 function matchesSearch(article, term) {
     if (!term) return true;
-    const haystack = [article.title, article.description, article.author, article.category, ...article.tags]
+    const haystack = [article.title, article.description, article.author, article.category, article.ageLabel, ...article.tags]
         .join(" ")
         .toLowerCase();
     return haystack.includes(term);
@@ -103,12 +143,13 @@ function renderArticles() {
 
     const filtered = allArticles
         .filter((a) => activeCategory === "All" || a.category === activeCategory)
+        .filter((a) => matchesAgeLevel(a.grades, activeAgeLevel))
         .filter((a) => matchesSearch(a, term))
         .sort((a, b) => new Date(b.published) - new Date(a.published));
 
     grid.innerHTML = filtered.map(cardTemplate).join("");
 
-    const isFiltering = term.length > 0 || activeCategory !== "All";
+    const isFiltering = term.length > 0 || activeCategory !== "All" || activeAgeLevel !== "All";
     if (resultsCount) {
         const count = filtered.length;
         resultsCount.textContent = isFiltering
@@ -157,9 +198,11 @@ if (resetSearchBtn) {
     resetSearchBtn.addEventListener("click", () => {
         searchTerm = "";
         activeCategory = "All";
+        activeAgeLevel = "All";
         if (searchInput) searchInput.value = "";
         updateClearButton();
         renderCategoryFilters();
+        renderAgeFilters();
         renderArticles();
     });
 }
@@ -172,5 +215,6 @@ if (resultsCountEl) resultsCountEl.textContent = "Loading content…";
 articlesReady.then((articles) => {
     allArticles = articles;
     renderCategoryFilters();
+    renderAgeFilters();
     renderArticles();
 });

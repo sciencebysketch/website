@@ -74,6 +74,114 @@ function badgeStyle(color) {
     return `background:color-mix(in srgb, ${color} 16%, white); color:${color};`;
 }
 
+/* ---------- age / grade range helpers ---------- */
+
+// Normalizes `age` from information.yml into a sorted array of unique grade integers
+// (0 = Kindergarten, 1..12 = Grades 1..12, 13 = College).
+function parseAgeGrades(rawAge) {
+    if (rawAge === null || rawAge === undefined || rawAge === "") return [];
+
+    const tokens = Array.isArray(rawAge)
+        ? rawAge.flatMap((v) => String(v).trim().split(/[\s,]+/))
+        : String(rawAge).trim().split(/[\s,]+/);
+
+    const grades = new Set();
+    for (let token of tokens) {
+        if (!token) continue;
+        // Handle inline string format like "-6 -7 -8"
+        if (/^-\d+$/.test(token)) {
+            token = token.slice(1);
+        }
+        const lower = token.toLowerCase();
+        if (lower === "k" || lower === "kindergarten") {
+            grades.add(0);
+        } else if (lower === "college") {
+            grades.add(13);
+        } else if (/^\d+$/.test(lower)) {
+            const num = parseInt(lower, 10);
+            if (num >= 0 && num <= 13) grades.add(num);
+        }
+    }
+    return Array.from(grades).sort((a, b) => a - b);
+}
+
+function formatGradeNumber(g) {
+    if (g === 0) return "K";
+    return String(g);
+}
+
+function formatRemainingGrades(nums) {
+    if (!nums.length) return "";
+    if (nums.length === 1) {
+        if (nums[0] === 0) return "Kindergarten";
+        if (nums[0] === 13) return "College";
+        return `Grade ${nums[0]}`;
+    }
+
+    // Group contiguous sequences (e.g. [5, 6] -> "5–6")
+    const ranges = [];
+    let start = nums[0];
+    let prev = nums[0];
+    for (let i = 1; i < nums.length; i++) {
+        if (nums[i] === prev + 1) {
+            prev = nums[i];
+        } else {
+            ranges.push(start === prev ? formatGradeNumber(start) : `${formatGradeNumber(start)}–${formatGradeNumber(prev)}`);
+            start = nums[i];
+            prev = nums[i];
+        }
+    }
+    ranges.push(start === prev ? formatGradeNumber(start) : `${formatGradeNumber(start)}–${formatGradeNumber(prev)}`);
+    return `Grades ${ranges.join(", ")}`;
+}
+
+// Collapses grade arrays into human-friendly school-level labels:
+// - 0..5 -> Elementary
+// - 6..8 -> Middle School
+// - 9..12 -> High School
+// - 13 -> College
+// - 0 alone -> Kindergarten
+// - Anything else -> formatted grade numbers (e.g. "Grades 5–6", "Grade 4")
+function formatAgeRange(grades) {
+    if (!Array.isArray(grades) || grades.length === 0) return "";
+    const set = new Set(grades);
+
+    const bands = [
+        { label: "Elementary", nums: [0, 1, 2, 3, 4, 5] },
+        { label: "Middle School", nums: [6, 7, 8] },
+        { label: "High School", nums: [9, 10, 11, 12] },
+        { label: "College", nums: [13] },
+    ];
+
+    const parts = [];
+    for (const band of bands) {
+        if (band.nums.every((n) => set.has(n))) {
+            parts.push(band.label);
+            band.nums.forEach((n) => set.delete(n));
+        }
+    }
+
+    const remaining = Array.from(set).sort((a, b) => a - b);
+    if (remaining.length > 0) {
+        parts.push(formatRemainingGrades(remaining));
+    }
+
+    if (parts.length === 0) return "";
+    if (parts.length === 1) return parts[0];
+    if (parts.length === 2) return `${parts[0]} & ${parts[1]}`;
+    return `${parts.slice(0, -1).join(", ")} & ${parts[parts.length - 1]}`;
+}
+
+function matchesAgeLevel(grades, level) {
+    if (!level || level === "All") return true;
+    if (!Array.isArray(grades) || grades.length === 0) return false;
+    if (level === "Elementary") return grades.some((g) => g >= 0 && g <= 5);
+    if (level === "Middle School") return grades.some((g) => g >= 6 && g <= 8);
+    if (level === "High School") return grades.some((g) => g >= 9 && g <= 12);
+    if (level === "College") return grades.includes(13);
+    return true;
+}
+
 /* ---------- repo URL helpers ---------- */
 
 // jsDelivr — CDN-fronted, fast, but can lag noticeably behind a fresh
@@ -226,6 +334,9 @@ async function fetchArticleMeta(slug) {
             ? repoFileUrl(slug, firstSlide.replace(/\.png$/i, ".jpg"))
             : repoCoverUrl(slug, "jpg");
 
+    const grades = parseAgeGrades(info.age);
+    const ageLabel = formatAgeRange(grades);
+
     return {
         slug,
         title: info.title || slug,
@@ -233,6 +344,8 @@ async function fetchArticleMeta(slug) {
         author: (info.author && info.author.name) || info.author || "Science by Sketch",
         category: info.category || "General",
         type: info.type || "",
+        grades,
+        ageLabel,
         contentType,
         slides,
         tags: Array.isArray(info.tags) ? info.tags : [],

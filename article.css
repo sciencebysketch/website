@@ -67,7 +67,8 @@
 /* Colors come from CATEGORY_COLORS / TYPE_COLORS in
    articles-data.js, applied inline per-badge. */
 .article-category,
-.article-type {
+.article-type,
+.article-age {
     align-self: flex-start;
     font-family: var(--font-body);
     font-weight: 700;
@@ -75,6 +76,13 @@
     letter-spacing: 0.02em;
     border-radius: 999px;
     padding: 5px 12px;
+}
+
+.article-age {
+    background: var(--panel);
+    color: var(--muted);
+    border: 1px solid var(--line);
+    padding: 4px 11px;
 }
 
 .article-type:empty {
@@ -264,6 +272,37 @@
     padding: 0;
     font-size: 13.5px;
     line-height: 1.6;
+}
+
+/* ---------- LaTeX / KaTeX equations ---------- */
+
+.article-content .article-math-inline .katex,
+.citations-list .article-math-inline .katex {
+    font-size: 1.04em;
+    color: var(--ink);
+}
+
+.article-content .article-math-block,
+.citations-list .article-math-block {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 24px 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    text-align: center;
+}
+
+.article-content .article-math-block .katex-display,
+.citations-list .article-math-block .katex-display {
+    margin: 0;
+    color: var(--ink);
+}
+
+.article-content .article-math-block .katex,
+.citations-list .article-math-block .katex {
+    font-size: 1.12em;
 }
 
 .article-content hr {
