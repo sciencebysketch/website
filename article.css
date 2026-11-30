@@ -15,7 +15,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
     padding: 140px 24px 80px;
     box-sizing: border-box;
 }
@@ -24,6 +24,8 @@
     width: 100%;
     max-width: 100%;
     min-width: 0;
+    overflow-x: clip;
+    box-sizing: border-box;
 }
 
 /* ---------- back link ---------- */
@@ -337,10 +339,10 @@
     line-height: 1.35;
 }
 
-/* Prevent KaTeX internal elements from forcing page-level overflow;
+/* Prevent KaTeX display blocks from forcing page-level overflow;
    the .article-math-block scroll container handles it. */
-.article-content .katex-html,
-.citations-list .katex-html {
+.article-content .article-math-block .katex-html,
+.citations-list .article-math-block .katex-html {
     white-space: nowrap;
 }
 
